@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with Tanya{% endblock %}
+
+{% block styles %}
+<style>
+  body, html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #3e5151, #decba4);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .chat-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: #2c3e50;
+    border-radius: 12px;
+    margin: 15px;
+    color: #ecf0f1;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .card-header {
+    background-color: #f39c12;
+    color: #2c3e50;
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  .messages-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+  }
+
+  .message {
+    list-style: none;
+    margin-bottom: 15px;
+    display: flex;
+  }
+
+  .sent {
+    justify-content: flex-end;
+  }
+
+  .received {
+    justify-content: flex-start;
+  }
+
+  .message-text {
+    padding: 12px;
+    border-radius: 8px;
+    max-width: 70%;
+    background-color: #34495e;
+    color: white;
+  }
+
+  .sent .message-text {
+    background-color: #27ae60;
+    text-align: right;
+  }
+
+  .received .message-text {
+    background-color: #34495e;
+    text-align: left;
+  }
+
+  .message-form {
+    display: flex;
+    padding: 12px;
+    background-color: #1c1e21;
+  }
+
+  .message-input {
+    flex: 1;
+    border-radius: 6px 0 0 6px;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    background-color: #2f3542;
+    color: white;
+  }
+
+  .message-input::placeholder {
+    color: #aaa;
+  }
+
+  .btn-send {
+    border-radius: 0 6px 6px 0;
+    background-color: #f39c12;
+    border: none;
+    padding: 12px 20px;
+    font-weight: bold;
+    color: #2c3e50;
+    cursor: pointer;
+  }
+
+  .btn-send:hover {
+    background-color: #e67e22;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+  <div class="card flex-grow-1">
+    <div class="card-header">Chat with Tanya</div>
+    {% if user.is_authenticated %}
+      <div class="card-header"><b>Welcome, {{ user.username }}</b> | <a href="{% url 'logout' %}" style="color: yellow;">Logout</a></div>
+    {% endif %}
+    <div class="card-body messages-box">
+      <ul class="list-unstyled messages-list">
+        {% for chat in chats %}
+          {% if chat.user == request.user %}
+            <li class="message sent">
+              <div class="message-text">
+                <b>You:</b> {{ chat.message }}
+              </div>
+            </li>
+            <li class="message received">
+              <div class="message-text">
+                <b>Tanya:</b> {{ chat.response }}
+              </div>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <form class="message-form" method="post" id="chat-form">
+    {% csrf_token %}
+    <div class="input-group w-100">
+      <input type="text" name="message" class="form-control message-input" placeholder="Type your message..." autocomplete="off" required>
+      <div class="input-group-append">
+        <button type="submit" class="btn btn-send">Send</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById("chat-form");
+  const input = form.querySelector(".message-input");
+  const messagesList = document.querySelector(".messages-list");
+
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    const userMessage = document.createElement("li");
+    userMessage.className = "message sent";
+    userMessage.innerHTML = `<div class="message-text"><b>You:</b> ${message}</div>`;
+    messagesList.appendChild(userMessage);
+    input.value = "";
+
+    fetch("", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({
+        "csrfmiddlewaretoken": form.querySelector("[name=csrfmiddlewaretoken]").value,
+        "message": message
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      const botMessage = document.createElement("li");
+      botMessage.className = "message received";
+      botMessage.innerHTML = `<div class="message-text"><b>Tanya:</b> ${data.response}</div>`;
+      messagesList.appendChild(botMessage);
+    })
+    .catch(error => {
+      const errorMessage = document.createElement("li");
+      errorMessage.className = "message received";
+      errorMessage.innerHTML = `<div class="message-text"><b>Tanya:</b> Sorry, something went wrong.</div>`;
+      messagesList.appendChild(errorMessage);
+    });
+  });
+</script>
+{% endblock %}

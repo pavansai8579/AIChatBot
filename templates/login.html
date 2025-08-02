@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block styles %}
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #3e5151, #decba4);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-container {
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: #2c3e50;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    max-width: 400px;
+    width: 100%;
+    padding: 30px;
+    color: #ecf0f1;
+  }
+
+  .card-header {
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #f39c12;
+  }
+
+  .form-group label {
+    color: #ecf0f1;
+  }
+
+  input[type="text"], input[type="password"] {
+    background-color: #34495e;
+    color: #ecf0f1;
+    border: 1px solid #7f8c8d;
+    padding: 12px;
+    border-radius: 6px;
+    width: 100%;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #f39c12;
+    background-color: #3d566e;
+  }
+
+  .btn-login {
+    background-color: #f39c12;
+    color: #2c3e50;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    width: 100%;
+    transition: 0.3s;
+  }
+
+  .btn-login:hover {
+    background-color: #e67e22;
+  }
+
+  .text-center a {
+    color: #f1c40f;
+    text-decoration: underline;
+  }
+
+  .alert-danger {
+    background-color: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+    border-radius: 8px;
+    padding: 10px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+  <div class="card">
+    <div class="card-header">Login</div>
+    <div class="card-body">
+      {% if error_message %}
+        <div class="alert alert-danger">{{ error_message }}</div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn-login">Login</button>
+      </form>
+      <div class="text-center mt-3">
+        Don’t have an account? <a href="{% url 'register' %}">Register</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
